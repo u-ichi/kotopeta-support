@@ -1,0 +1,79 @@
+{
+  "format": "stamp-set",
+  "version": 1,
+  "id": "sample-cat",
+  "name": "見本の猫",
+  "author": "u1",
+  "fallback": [
+    "arigato",
+    "iine"
+  ],
+  "stamps": [
+    {
+      "id": "ohayo",
+      "file": "images/ohayo.webp",
+      "label": "おはよう",
+      "use": "朝の挨拶や、起きた報告に。",
+      "keywords": [
+        "おはよ",
+        "起きた"
+      ],
+      "group": "挨拶"
+    },
+    {
+      "id": "arigato",
+      "file": "images/arigato.webp",
+      "label": "ありがとう",
+      "use": "お礼や感謝を伝えるときに。",
+      "keywords": [
+        "感謝",
+        "助かった"
+      ],
+      "group": "挨拶"
+    },
+    {
+      "id": "iine",
+      "file": "images/iine.webp",
+      "label": "いいね！",
+      "use": "相手の話をほめるときや、賛成するときに。",
+      "keywords": [
+        "最高",
+        "すごい"
+      ],
+      "group": "反応"
+    },
+    {
+      "id": "oyasumi",
+      "file": "images/oyasumi.webp",
+      "label": "おやすみ",
+      "use": "寝る前の挨拶に。",
+      "keywords": [
+        "寝る",
+        "また明日"
+      ],
+      "group": "挨拶"
+    },
+    {
+      "id": "ryokai",
+      "file": "images/ryokai.webp",
+      "label": "りょうかい",
+      "use": "頼まれたことを引き受けるときに。",
+      "keywords": [
+        "了解",
+        "わかった"
+      ],
+      "group": "返事"
+    },
+    {
+      "id": "otsukare",
+      "file": "images/otsukare.webp",
+      "label": "おつかれさま",
+      "use": "仕事や勉強を終えた相手をねぎらうときに。",
+      "keywords": [
+        "お疲れ",
+        "終わった"
+      ],
+      "group": "挨拶"
+    }
+  ]
+}
