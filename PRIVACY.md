@@ -2,10 +2,13 @@
 
 ことぺたとは、x.com の投稿・返信・引用に利用者が用意したスタンプ画像を添付する Chrome 拡張機能を指します。ことぺたは X Corp. が提供・承認・後援するものではありません。
 
+このポリシーは審査中のバージョン 2.0.4 と、公開 GitHub リポジトリからの自動更新を追加するバージョン 2.1.0 の両方に適用されます。バージョン 2.0.4 までは手動で ZIP ファイルを読み込む方式だけを提供し、バージョン 2.1.0 で公開 GitHub リポジトリからの自動更新（任意機能）を追加します。
+
 ## 基本情報
 
 - 提供者: u-ichi
 - 公開日: 2027-01-01
+- 対象バージョン: 2.0.4 および 2.1.0
 - 連絡先メールアドレス: developer@u-kt.com
 
 ## 収集・使用・共有・目的の概要
@@ -14,27 +17,29 @@
 
 | 項目 | 内容 |
 |---|---|
-| 収集・使用するデータ | x.com の入力中の本文、返信先の本文、利用者が読み込む画像セット、設定画面に入力する API キーおよび各種設定値 |
-| 使用目的 | 入力中の本文または返信先の本文に合うスタンプ候補を選び、利用者が選んだスタンプ画像を x.com の入力欄へ添付すること |
+| 収集・使用するデータ | x.com の入力中の本文、返信先の本文、利用者が読み込む画像セット（バージョン 2.1.0 以降で公開 GitHub リポジトリを登録した場合は取得元情報（source）を含む）、設定画面に入力する API キーおよび各種設定値 |
+| 使用目的 | 入力中の本文または返信先の本文に合うスタンプ候補を選び、利用者が選んだスタンプ画像を x.com の入力欄へ添付すること。バージョン 2.1.0 以降で公開 GitHub リポジトリを登録した場合は、そのリポジトリから stamp-set.json とスタンプ画像を取得して自動同期すること |
 | 本文読み取りの同意 | 初回導入時は未同意の状態で始まり、設定画面で同意を保存するまで x.com の本文を読み取らない。同意を撤回すると読み取りと候補表示を停止する |
-| 共有・送信先 | 任意の AI 判定を有効にした場合のみ TypeSafe（Jev）または OpenAI（Decisions API）へ送信する。画像添付時は利用者が選んだ画像を x.com へ渡す |
+| 共有・送信先 | 任意の AI 判定を有効にした場合のみ TypeSafe（Jev）または OpenAI（Decisions API）へ送信する。画像添付時は利用者が選んだ画像を x.com へ渡す。バージョン 2.1.0 以降で公開 GitHub リポジトリからの自動更新を使う場合のみ、GitHub（api.github.com および raw.githubusercontent.com）へ認証情報や利用者データを含まない取得リクエストを送る |
 | 開発者への送信 | なし |
 
 ## 求める権限と動作範囲
 
-manifest.json で要求する権限と、動作の対象および対象外は次のとおりです。
+manifest.json で要求する権限と、動作の対象および対象外は次のとおりです。バージョン 2.1.0 では optional_host_permissions として https://api.github.com/* と https://raw.githubusercontent.com/* の 2 件を追加します。permissions の storage、host_permissions の https://api.typesafe.ai/* と https://api.openai.com/*、content_scripts の https://x.com/*、web_accessible_resources の https://x.com/* はバージョン 2.0.4 とバージョン 2.1.0 で変更ありません。常時動く定期タイマー（alarms 権限）は使いません。
 
 | 権限・設定 | 対象 | 用途 |
 |---|---|---|
 | storage | chrome.storage.local | 本文利用の同意状態、API キー、判定の順、Jev のモデル、投稿での大きさ、自動判定の時間設定を Chrome 内に保存する |
 | host_permissions | https://api.typesafe.ai/* | TYPESAFE_API_KEY を設定して Jev による AI 判定を使うときだけ接続する |
 | host_permissions | https://api.openai.com/* | OPENAI_API_KEY を設定して Decisions API による AI 判定を使うときだけ接続する |
+| optional_host_permissions | https://api.github.com/* | バージョン 2.1.0 で追加。設定画面（options.html）で公開 GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで許可を求め、ディレクトリやファイルの更新有無を HTTPS GET で確認する。手動 ZIP だけを使う利用者には許可を求めない |
+| optional_host_permissions | https://raw.githubusercontent.com/* | バージョン 2.1.0 で追加。設定画面（options.html）で公開 GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで許可を求め、stamp-set.json と新規・変更された画像ファイルを HTTPS GET で取得する。手動 ZIP だけを使う利用者には許可を求めない |
 | content_scripts | https://x.com/* | 本文利用に同意しているときだけ投稿・返信・引用の入力欄に候補表示と添付操作のための画面を追加し、入力中の本文と返信先の本文を取得する |
 | web_accessible_resources | https://x.com/* | x.com 上のコンテンツスクリプトから拡張機能内の動作ファイルと設定定義を読み込む |
 
 DM の画面（/messages、/i/chat、/i/messages で始まるパス）および x.com 以外の Web サイトでは動作しません。
 
-拡張機能のバックグラウンド処理は同じ拡張機能 ID かつ https://x.com/ で始まるページからのメッセージだけを受け付けます。
+バックグラウンド処理（src/background.js）が受け付ける送信元は同じ拡張機能 ID のみです。バージョン 2.0.4 とバージョン 2.1.0 のどちらも https://x.com/ で始まるページから候補選定（judge）、画像取得（images）、スタンプ一覧取得（stamps）、設定画面を開く要求（options）、設定取得（settings）のメッセージを受け付けます。バージョン 2.1.0 ではこれに加えて拡張機能自身の設定画面（options.html）から公開 GitHub リポジトリの追加・更新メッセージ（addGithubSet、syncGithubSet、syncDueGithubSets）を受け付けます。
 
 ## 本文利用への同意と撤回
 
@@ -44,7 +49,7 @@ DM の画面（/messages、/i/chat、/i/messages で始まるパス）および 
 
 ## 取り扱うデータと保存先
 
-画像セットとは、スタンプ画像と stamp-set.json をまとめた ZIP ファイルを指します。ことぺたが取り扱うデータと保存先は次のとおりです。
+画像セットとは、スタンプ画像と stamp-set.json をまとめたデータ（手動で読み込む ZIP ファイル、またはバージョン 2.1.0 以降で登録する公開 GitHub リポジトリ内の stamp-set.json と画像ファイル）を指します。ことぺたが取り扱うデータと保存先は次のとおりです。
 
 | データ | 用途 | 保存先 | 永続保存の有無 |
 |---|---|---|---|
@@ -54,6 +59,7 @@ DM の画面（/messages、/i/chat、/i/messages で始まるパス）および 
 | スタンプ画像（600×600 PNG） | x.com の入力欄に添付する元画像として使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | 縮小画像（208×208 WebP） | 候補欄や一覧画面の表示に使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | 画像セットの情報（id、name、author、license、fallback、有効状態、追加・更新日時） | 画像セットの識別、有効・無効の切り替え、設定画面への表示に使う | Chrome 内の IndexedDB | 削除するまで保存 |
+| 取得元情報（source） | バージョン 2.1.0 以降で公開 GitHub リポジトリから登録した画像セットの更新元と同期状態を識別する（kind、transport、owner、repo、branch、path、rootEtag、manifestRevision、dirRevisions、fileRevisions、syncState）。バージョン 2.0.4 で登録した画像セットの保存データには source プロパティが存在せず、バージョン 2.1.0 以降で手動 ZIP を読み込んだ画像セットでは source が null になる | Chrome 内の IndexedDB（stampost の sets ストア） | 画像セットを削除するか、同じ id の手動 ZIP で上書きして source が null になるまで保存 |
 | 各スタンプのセリフ（label）と説明（use） | 候補表示、一覧検索、AI 判定に使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | 各スタンプのキーワード（keywords）とグループ（group） | キーワード照合、255 件への絞り込み、一覧表示の見出しに使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | TYPESAFE_API_KEY と OPENAI_API_KEY | 任意の AI 判定で各 API の認証に使う | Chrome 内の chrome.storage.local | クリアして保存するか拡張機能を削除するまで保存 |
@@ -91,6 +97,37 @@ URL とアカウント名の除去処理は送信前に URL（クエリと断片
 
 TypeSafe および OpenAI における受信データの保存期間やデータ利用の詳細は各提供者の規約とプライバシーポリシーで確認してください。
 
+## 公開 GitHub リポジトリからの自動更新
+
+バージョン 2.1.0 では従来の手動 ZIP 読み込みを残したまま、設定画面（options.html）の「画像セット」欄から公開 GitHub リポジトリを登録してスタンプの追加・更新・削除を自動同期する任意機能を追加します。バージョン 2.0.4 ではこの機能を提供しておらず、手動で ZIP ファイルを読み込む方式を使います。バージョン 2.1.0 以降で公開 GitHub リポジトリからの登録を選べますが、手動 ZIP だけを使う場合は GitHub への通信も権限要求も発生しません。
+
+公開 GitHub リポジトリは owner/repo または https://github.com/owner/repo 形式で指定でき、ブランチとサブディレクトリにも対応しています。対象 URL の形式は https://github.com/owner/repo/tree/<branch>/... または https://github.com/owner/repo/blob/<branch>/.../stamp-set.json です。これらの URL では tree や blob の直後の 1 区切りをブランチ名として扱うため、スラッシュを含まないブランチ名（main など）はそのまま指定できます。スラッシュを含むブランチ名はスラッシュを %2F に URL エンコードして指定してください。公開 GitHub リポジトリに stamp-set.json と画像ファイルを置くだけで配布と自動更新ができ、トークン登録、GitHub ログイン、外部中継サーバーは不要です。非公開リポジトリはバージョン 2.1.0 時点では未対応のため、手動で ZIP ファイルを読み込んでください。
+
+公開 GitHub リポジトリの追加または更新を操作すると、初回は Chrome の権限確認ダイアログで https://api.github.com/* と https://raw.githubusercontent.com/* へのアクセス許可を求めます。通信先と方式は次のとおりです。
+
+| 通信先 | 通信方式とヘッダー | 用途 |
+|---|---|---|
+| https://api.github.com/repos/<owner>/<repo>/contents/... | HTTPS GET、credentials: "omit"（Cookie や認証ヘッダーは送信しない。Accept: application/vnd.github+json ヘッダーを送り、取得元の直下（ルートまたは指定サブディレクトリ）を確認するときに前回取得時の ETag があれば If-None-Match ヘッダーも送る） | ディレクトリ構成やファイルの更新有無を確認する |
+| https://raw.githubusercontent.com/... | HTTPS GET、credentials: "omit"（Cookie や認証ヘッダーは送信しない） | stamp-set.json と新規・変更された画像ファイルだけを取得する |
+
+ことぺたは x.com の入力中の本文、返信先の本文、API キー、その他の利用者データを GitHub（api.github.com および raw.githubusercontent.com）へ送信しません。
+
+自動更新の実行タイミング、異常時の動作、手動 ZIP との併用は次のとおりです。
+
+| 項目 | 内容 |
+|---|---|
+| 定期タイマー | 使わない（alarms 権限なし） |
+| 手動での更新確認 | 設定画面（options.html）で「GitHub から追加」または「今すぐ更新」を押したときに確認する |
+| 自動での更新確認（設定画面） | 設定画面（options.html）を開いた（読み込んだ）ときに、前回の確認から 60 分以上経過しており、かつ再開予定時刻（retryAfter）を過ぎている場合だけバックグラウンドで差分を確認する。開いたままの設定画面（options.html）のタブへ別タブから戻るだけでは確認しない |
+| 自動での更新確認（x.com） | 本文利用に同意済みの x.com でスタンプ一覧を読み込むとき（ページ表示時、タブに戻ったとき、スタンプを選択したとき）に、前回の確認から 60 分以上経過しており、かつ再開予定時刻（retryAfter）を過ぎている場合だけバックグラウンドで差分を確認する |
+| レート制限時の動作 | GitHub API の利用制限（レート制限）に達して再開予定時刻（retryAfter）が記録されている間は、再開予定時刻（retryAfter）を過ぎるまで自動での更新確認だけでなく設定画面（options.html）の「今すぐ更新」を押しても GitHub へ通信しない |
+| 異常時の動作 | 通信エラー、レート制限、404、通信許可の取り消し、形式不正が起きても、Chrome 内に保存済みの正常なスタンプ画像は削除しない |
+| 手動 ZIP から自動更新への切り替え | 手動 ZIP で登録済みの id と同じ id の公開 GitHub リポジトリを追加すると、有効状態と追加日時を引き継いで自動更新に切り替わる |
+| 自動更新から手動 ZIP への切り替え | 自動更新中の画像セットと同じ id の手動 ZIP を読み込むと、自動更新を解除して手動 ZIP に切り替わり、取得元情報（source）は null になる |
+| 別リポジトリとの id 重複 | 別の公開 GitHub リポジトリで既に登録済みの id と同じ id を持つ異なる公開 GitHub リポジトリは、上書きを防ぐため追加できない |
+
+GitHub における通信データの取り扱いの詳細は GitHub の規約とプライバシーポリシーで確認してください。
+
 ## x.com への画像受け渡しとクリップボード
 
 利用者が候補や一覧からスタンプを選ぶと、ことぺたは投稿での大きさの設定に応じて透明な余白を付けた添付用 PNG ファイル（大 400×400、中 800×400、小 900×300、ファイル名は <画像セットの id>.<スタンプの id>.png）を作成し、x.com のファイル入力欄に渡します。画像とファイル名が x.com に渡るため、投稿ボタンや返信ボタンを押す前でも X 側で取り扱われる可能性があります。
@@ -103,7 +140,7 @@ X における添付画像の保存期間やデータ利用の詳細は X の規
 
 ### 本文の読み取りを止める
 
-設定画面の「スタンプ候補のための本文の利用」にある「同意を撤回」を押してください。
+設定画面の「スタンプ候補のための本文の利用」にある「同意を撤回」を押してください。同意を撤回すると、開いている x.com のタブを含めて本文の読み取りが停止し、x.com 画面からの更新確認も停止します。
 
 ### 外部 API への送信を止める
 
@@ -114,13 +151,17 @@ X における添付画像の保存期間やデータ利用の詳細は X の規
 
 「既定に戻す」を押してから「保存」を押した場合も、両方の API キーが空になり外部 API へ送信しなくなります。キーワード照合は拡張機能内だけで動作します。
 
+### 公開 GitHub リポジトリへの通信を止める
+
+設定画面で公開 GitHub リポジトリから登録した画像セットを削除するか、同じ id の手動 ZIP を読み込んで自動更新を解除してください。Chrome の拡張機能設定で api.github.com と raw.githubusercontent.com への通信許可を取り消した場合も、Chrome 内に保存済みの正常なスタンプ画像は削除されません。
+
 ### 保存した画像セットを削除する
 
-設定画面で削除したい画像セットの「削除」を押し、続けて「本当に削除する」を押します。
+設定画面で削除したい画像セットの「削除」を押し、続けて「本当に削除する」を押します。公開 GitHub リポジトリから登録した画像セットを削除すると、取得元情報（source）も削除されます。
 
 ### すべての保存データを削除する
 
-Chrome からことぺたを削除すると、Chrome 内の IndexedDB に保存した画像セットと、chrome.storage.local に保存した同意状態・API キー・各種設定値も削除されます。
+Chrome からことぺたを削除すると、Chrome 内の IndexedDB に保存した画像セットと取得元情報（source）、chrome.storage.local に保存した同意状態・API キー・各種設定値も削除されます。
 
 ## Chrome ウェブストアのユーザーデータポリシーへの準拠
 
