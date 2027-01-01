@@ -2,13 +2,13 @@
 
 ことぺたとは、x.com の投稿・返信・引用に利用者が用意したスタンプ画像を添付する Chrome 拡張機能を指します。ことぺたは X Corp. が提供・承認・後援するものではありません。
 
-このポリシーは審査中のバージョン 2.0.4 と、公開 GitHub リポジトリからの自動更新を追加するバージョン 2.1.0 の両方に適用されます。バージョン 2.0.4 までは手動で ZIP ファイルを読み込む方式だけを提供し、バージョン 2.1.0 で公開 GitHub リポジトリからの自動更新（任意機能）を追加します。
+このポリシーは審査中のバージョン 2.0.4、公開 GitHub リポジトリからの自動更新を追加するバージョン 2.1.0、非公開 GitHub リポジトリからの自動更新を追加するバージョン 2.2.0 に適用されます。バージョン 2.0.4 までは手動で ZIP ファイルを読み込む方式だけを提供します。バージョン 2.1.0 で公開 GitHub リポジトリからの自動更新（任意機能）を追加し、バージョン 2.2.0 で非公開 GitHub リポジトリからの自動更新（任意機能）を追加します。
 
 ## 基本情報
 
 - 提供者: u-ichi
 - 公開日: 2027-01-01
-- 対象バージョン: 2.0.4 および 2.1.0
+- 対象バージョン: 2.0.4、2.1.0、2.2.0
 - 連絡先メールアドレス: developer@u-kt.com
 
 ## 収集・使用・共有・目的の概要
@@ -17,29 +17,30 @@
 
 | 項目 | 内容 |
 |---|---|
-| 収集・使用するデータ | x.com の入力中の本文、返信先の本文、利用者が読み込む画像セット（バージョン 2.1.0 以降で公開 GitHub リポジトリを登録した場合は取得元情報（source）を含む）、設定画面に入力する API キーおよび各種設定値 |
-| 使用目的 | 入力中の本文または返信先の本文に合うスタンプ候補を選び、利用者が選んだスタンプ画像を x.com の入力欄へ添付すること。バージョン 2.1.0 以降で公開 GitHub リポジトリを登録した場合は、そのリポジトリから stamp-set.json とスタンプ画像を取得して自動同期すること |
+| 収集・使用するデータ | x.com の入力中の本文、返信先の本文、利用者が読み込む画像セット（バージョン 2.1.0 以降で公開 GitHub リポジトリを登録した場合、またはバージョン 2.2.0 以降で非公開 GitHub リポジトリを登録した場合は取得元情報（source）を含む）、設定画面に入力する API キーおよび各種設定値 |
+| 使用目的 | 入力中の本文または返信先の本文に合うスタンプ候補を選び、利用者が選んだスタンプ画像を x.com の入力欄へ添付すること。バージョン 2.1.0 以降で公開 GitHub リポジトリを登録した場合、およびバージョン 2.2.0 以降で非公開 GitHub リポジトリを登録した場合は、そのリポジトリから stamp-set.json とスタンプ画像を取得して自動同期すること |
 | 本文読み取りの同意 | 初回導入時は未同意の状態で始まり、設定画面で同意を保存するまで x.com の本文を読み取らない。同意を撤回すると読み取りと候補表示を停止する |
-| 共有・送信先 | 任意の AI 判定を有効にした場合のみ TypeSafe（Jev）または OpenAI（Decisions API）へ送信する。画像添付時は利用者が選んだ画像を x.com へ渡す。バージョン 2.1.0 以降で公開 GitHub リポジトリからの自動更新を使う場合のみ、GitHub（api.github.com および raw.githubusercontent.com）へ認証情報や利用者データを含まない取得リクエストを送る |
+| 共有・送信先 | 任意の AI 判定を有効にした場合のみ TypeSafe（Jev）または OpenAI（Decisions API）へ送信する。画像添付時は利用者が選んだ画像を x.com へ渡す。バージョン 2.1.0 以降で公開 GitHub リポジトリからの自動更新を使う場合のみ、GitHub（api.github.com および raw.githubusercontent.com）へ認証情報や利用者データを含まない取得リクエストを送る。バージョン 2.2.0 以降で非公開 GitHub リポジトリからの自動更新を使う場合のみ、利用者が github.com への追加許可を与えたうえで、Chrome が github.com のログイン Cookie を自動付与する取得リクエストを github.com へ送り、転送先の raw.githubusercontent.com から stamp-set.json と画像を取得する（404 応答時のみログイン確認のため https://github.com/login へリクエストを送る）。ことぺたはトークンを使わず、Cookie の値を読み取らず保存もしない。x.com の本文、API キー、その他の利用者データは GitHub へ送信しない |
 | 開発者への送信 | なし |
 
 ## 求める権限と動作範囲
 
-manifest.json で要求する権限と、動作の対象および対象外は次のとおりです。バージョン 2.1.0 では optional_host_permissions として https://api.github.com/* と https://raw.githubusercontent.com/* の 2 件を追加します。permissions の storage、host_permissions の https://api.typesafe.ai/* と https://api.openai.com/*、content_scripts の https://x.com/*、web_accessible_resources の https://x.com/* はバージョン 2.0.4 とバージョン 2.1.0 で変更ありません。常時動く定期タイマー（alarms 権限）は使いません。
+manifest.json で要求する権限と、動作の対象および対象外は次のとおりです。バージョン 2.1.0 では optional_host_permissions として https://api.github.com/* と https://raw.githubusercontent.com/* の 2 件を追加し、バージョン 2.2.0 では https://github.com/* を追加して 3 件とします。permissions の storage、host_permissions の https://api.typesafe.ai/* と https://api.openai.com/* および content_scripts と web_accessible_resources の https://x.com/* はバージョン 2.0.4、2.1.0、2.2.0 で変更ありません。cookies 権限と常時動く定期タイマー（alarms 権限）は使いません。
 
 | 権限・設定 | 対象 | 用途 |
 |---|---|---|
 | storage | chrome.storage.local | 本文利用の同意状態、API キー、判定の順、Jev のモデル、投稿での大きさ、自動判定の時間設定を Chrome 内に保存する |
 | host_permissions | https://api.typesafe.ai/* | TYPESAFE_API_KEY を設定して Jev による AI 判定を使うときだけ接続する |
 | host_permissions | https://api.openai.com/* | OPENAI_API_KEY を設定して Decisions API による AI 判定を使うときだけ接続する |
-| optional_host_permissions | https://api.github.com/* | バージョン 2.1.0 で追加。設定画面（options.html）で公開 GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで許可を求め、ディレクトリやファイルの更新有無を HTTPS GET で確認する。手動 ZIP だけを使う利用者には許可を求めない |
-| optional_host_permissions | https://raw.githubusercontent.com/* | バージョン 2.1.0 で追加。設定画面（options.html）で公開 GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで許可を求め、stamp-set.json と新規・変更された画像ファイルを HTTPS GET で取得する。手動 ZIP だけを使う利用者には許可を求めない |
+| optional_host_permissions | https://api.github.com/* | バージョン 2.1.0 で追加。設定画面（options.html）で公開 GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで許可を求め、ディレクトリやファイルの更新有無を HTTPS GET で確認する。手動 ZIP だけを使う利用者には許可を求めない。バージョン 2.2.0 の非公開 GitHub リポジトリの取得（browser-session）には使わない |
+| optional_host_permissions | https://raw.githubusercontent.com/* | バージョン 2.1.0 で追加。設定画面（options.html）で GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで許可を求め、stamp-set.json と新規・変更された画像ファイルを HTTPS GET で取得する（バージョン 2.2.0 の非公開 GitHub リポジトリでは github.com からの転送先として使用する）。手動 ZIP だけを使う利用者には許可を求めない |
+| optional_host_permissions | https://github.com/* | バージョン 2.2.0 で追加。設定画面（options.html）で公開リポジトリとして見つからなかったリポジトリに対して利用者が「非公開リポジトリとして追加」を押したときだけ Chrome の権限確認ダイアログ（「github.com 上にある自分のデータの読み取りと変更」）で許可を求め、指定した非公開リポジトリの stamp-set.json と画像の取得、および 404 応答時のログイン状態確認に HTTPS GET で使用する。手動 ZIP や公開 GitHub リポジトリだけを使う利用者には許可を求めない。この許可はログイン中の GitHub アカウントが読めるすべてのリポジトリに及ぶが、ことぺたは利用者が指定したリポジトリの stamp-set.json と画像だけを読む |
 | content_scripts | https://x.com/* | 本文利用に同意しているときだけ投稿・返信・引用の入力欄に候補表示と添付操作のための画面を追加し、入力中の本文と返信先の本文を取得する |
 | web_accessible_resources | https://x.com/* | x.com 上のコンテンツスクリプトから拡張機能内の動作ファイルと設定定義を読み込む |
 
 DM の画面（/messages、/i/chat、/i/messages で始まるパス）および x.com 以外の Web サイトでは動作しません。
 
-バックグラウンド処理（src/background.js）が受け付ける送信元は同じ拡張機能 ID のみです。バージョン 2.0.4 とバージョン 2.1.0 のどちらも https://x.com/ で始まるページから候補選定（judge）、画像取得（images）、スタンプ一覧取得（stamps）、設定画面を開く要求（options）、設定取得（settings）のメッセージを受け付けます。バージョン 2.1.0 ではこれに加えて拡張機能自身の設定画面（options.html）から公開 GitHub リポジトリの追加・更新メッセージ（addGithubSet、syncGithubSet、syncDueGithubSets）を受け付けます。
+バックグラウンド処理（src/background.js）は Service Worker として動作し、受け付ける送信元は同じ拡張機能 ID のみです。バージョン 2.0.4、2.1.0、2.2.0 のいずれも https://x.com/ で始まるページから候補選定（judge）、画像取得（images）、スタンプ一覧取得（stamps）、設定画面を開く要求（options）、設定取得（settings）のメッセージを受け付けます。バージョン 2.1.0 以降ではこれに加えて拡張機能自身の設定画面（options.html）から GitHub リポジトリの追加・更新メッセージ（addGithubSet、syncGithubSet、syncDueGithubSets）を受け付けます。バージョン 2.2.0 の addGithubSet では取得経路（public-api または browser-session）を指定できます。
 
 ## 本文利用への同意と撤回
 
@@ -49,17 +50,18 @@ DM の画面（/messages、/i/chat、/i/messages で始まるパス）および 
 
 ## 取り扱うデータと保存先
 
-画像セットとは、スタンプ画像と stamp-set.json をまとめたデータ（手動で読み込む ZIP ファイル、またはバージョン 2.1.0 以降で登録する公開 GitHub リポジトリ内の stamp-set.json と画像ファイル）を指します。ことぺたが取り扱うデータと保存先は次のとおりです。
+画像セットとは、スタンプ画像と stamp-set.json をまとめたデータ（手動で読み込む ZIP ファイル、バージョン 2.1.0 以降で登録する公開 GitHub リポジトリ、またはバージョン 2.2.0 以降で登録する非公開 GitHub リポジトリ内の stamp-set.json と画像ファイル）を指します。ことぺたが取り扱うデータと保存先は次のとおりです。
 
 | データ | 用途 | 保存先 | 永続保存の有無 |
 |---|---|---|---|
 | 入力中の本文 | スタンプ候補の選定に使う（同意時のみ） | 拡張機能内には保存しない | なし |
 | 返信先の本文 | 返信の入力欄で本文が空の場合も含め、スタンプ候補の選定に使う（同意時のみ） | 拡張機能内には保存しない | なし |
+| github.com のログイン Cookie | バージョン 2.2.0 で非公開 GitHub リポジトリを取得するときに Chrome が HTTPS GET へ自動付与する（ことぺたは cookies 権限を持たず、Cookie の値を読み取らない） | 拡張機能内には保存しない | なし |
 | 本文利用の同意状態 | x.com の本文読み取りと候補表示の可否を制御する | Chrome 内の chrome.storage.local | 拡張機能を削除するまで保存 |
 | スタンプ画像（600×600 PNG） | x.com の入力欄に添付する元画像として使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | 縮小画像（208×208 WebP） | 候補欄や一覧画面の表示に使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | 画像セットの情報（id、name、author、license、fallback、有効状態、追加・更新日時） | 画像セットの識別、有効・無効の切り替え、設定画面への表示に使う | Chrome 内の IndexedDB | 削除するまで保存 |
-| 取得元情報（source） | バージョン 2.1.0 以降で公開 GitHub リポジトリから登録した画像セットの更新元と同期状態を識別する（kind、transport、owner、repo、branch、path、rootEtag、manifestRevision、dirRevisions、fileRevisions、syncState）。バージョン 2.0.4 で登録した画像セットの保存データには source プロパティが存在せず、バージョン 2.1.0 以降で手動 ZIP を読み込んだ画像セットでは source が null になる | Chrome 内の IndexedDB（stampost の sets ストア） | 画像セットを削除するか、同じ id の手動 ZIP で上書きして source が null になるまで保存 |
+| 取得元情報（source） | バージョン 2.1.0 以降で公開 GitHub リポジトリから登録した画像セット、およびバージョン 2.2.0 以降で非公開 GitHub リポジトリから登録した画像セットの更新元と同期状態を識別する（kind、transport、owner、repo、branch、path、rootEtag、manifestRevision、dirRevisions、fileRevisions、syncState）。バージョン 2.2.0 の非公開リポジトリでは transport が browser-session になり、rootEtag にはブランチを指定していないときだけ GitHub が転送先の URL に入れたコミットの SHA を保存する（ブランチを指定したときは null）。manifestRevision と fileRevisions には raw.githubusercontent.com の ETag を保存し、dirRevisions は空になる。バージョン 2.0.4 で登録した画像セットの保存データには source プロパティが存在せず、バージョン 2.1.0 以降で手動 ZIP を読み込んだ画像セットでは source が null になる | Chrome 内の IndexedDB（stampost の sets ストア） | 画像セットを削除するか、同じ id の手動 ZIP で上書きして source が null になるまで保存 |
 | 各スタンプのセリフ（label）と説明（use） | 候補表示、一覧検索、AI 判定に使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | 各スタンプのキーワード（keywords）とグループ（group） | キーワード照合、255 件への絞り込み、一覧表示の見出しに使う | Chrome 内の IndexedDB | 削除するまで保存 |
 | TYPESAFE_API_KEY と OPENAI_API_KEY | 任意の AI 判定で各 API の認証に使う | Chrome 内の chrome.storage.local | クリアして保存するか拡張機能を削除するまで保存 |
@@ -68,7 +70,7 @@ DM の画面（/messages、/i/chat、/i/messages で始まるパス）および 
 | 投稿での大きさ（大、中、小。既定は中） | 添付用 PNG ファイルの透明な余白の大きさを決める | Chrome 内の chrome.storage.local | 拡張機能を削除するまで保存 |
 | 入力停止後の待ち時間（既定は 1.5 秒）と判定の最小間隔（既定は 5 秒） | 自動判定の実行タイミングを決める | Chrome 内の chrome.storage.local | 拡張機能を削除するまで保存 |
 
-chrome.storage.local へのアクセス範囲は TRUSTED_CONTEXTS に制限しています。
+chrome.storage.local へのアクセス範囲は TRUSTED_CONTEXTS に制限しています。GitHub のトークンは使用せず、保存もしません。
 
 ## 外部への送信（任意の AI 判定）
 
@@ -97,11 +99,15 @@ URL とアカウント名の除去処理は送信前に URL（クエリと断片
 
 TypeSafe および OpenAI における受信データの保存期間やデータ利用の詳細は各提供者の規約とプライバシーポリシーで確認してください。
 
-## 公開 GitHub リポジトリからの自動更新
+## GitHub リポジトリからの自動更新
 
-バージョン 2.1.0 では従来の手動 ZIP 読み込みを残したまま、設定画面（options.html）の「画像セット」欄から公開 GitHub リポジトリを登録してスタンプの追加・更新・削除を自動同期する任意機能を追加します。バージョン 2.0.4 ではこの機能を提供しておらず、手動で ZIP ファイルを読み込む方式を使います。バージョン 2.1.0 以降で公開 GitHub リポジトリからの登録を選べますが、手動 ZIP だけを使う場合は GitHub への通信も権限要求も発生しません。
+バージョン 2.0.4 では GitHub リポジトリからの自動更新を提供しておらず、手動で ZIP ファイルを読み込む方式のみです。バージョン 2.1.0 では従来の手動 ZIP 読み込みを残したまま、設定画面（options.html）の「画像セット」欄から公開 GitHub リポジトリを登録してスタンプの追加・更新・削除を自動同期する任意機能（取得経路 public-api）を追加します。バージョン 2.2.0 では非公開 GitHub リポジトリの画像セットもトークンを登録せずにその Chrome の GitHub のログイン状態で自動更新できる任意機能（取得経路 browser-session）を追加します。
 
-公開 GitHub リポジトリは owner/repo または https://github.com/owner/repo 形式で指定でき、ブランチとサブディレクトリにも対応しています。対象 URL の形式は https://github.com/owner/repo/tree/<branch>/... または https://github.com/owner/repo/blob/<branch>/.../stamp-set.json です。これらの URL では tree や blob の直後の 1 区切りをブランチ名として扱うため、スラッシュを含まないブランチ名（main など）はそのまま指定できます。スラッシュを含むブランチ名はスラッシュを %2F に URL エンコードして指定してください。公開 GitHub リポジトリに stamp-set.json と画像ファイルを置くだけで配布と自動更新ができ、トークン登録、GitHub ログイン、外部中継サーバーは不要です。非公開リポジトリはバージョン 2.1.0 時点では未対応のため、手動で ZIP ファイルを読み込んでください。
+バージョン 2.2.0 でも公開リポジトリは従来どおり public-api を使い、公開リポジトリとして見つからなかったリポジトリだけを利用者が「非公開リポジトリとして追加」を押したときに browser-session で取得します。手動 ZIP だけを使う場合は GitHub への通信も権限要求も発生しません。公開リポジトリだけを使う場合は github.com への通信も権限要求も発生しません。
+
+### 公開 GitHub リポジトリからの自動更新
+
+公開 GitHub リポジトリは owner/repo または https://github.com/owner/repo 形式で指定でき、ブランチとサブディレクトリにも対応しています。対象 URL の形式は https://github.com/owner/repo/tree/<branch>/... または https://github.com/owner/repo/blob/<branch>/.../stamp-set.json です。これらの URL では tree や blob の直後の 1 区切りをブランチ名として扱うため、スラッシュを含まないブランチ名（main など）はそのまま指定できます。スラッシュを含むブランチ名はスラッシュを %2F に URL エンコードして指定してください。公開 GitHub リポジトリに stamp-set.json と画像ファイルを置くだけで配布と自動更新ができ、トークン登録、GitHub ログイン、外部中継サーバーは不要です。非公開リポジトリはバージョン 2.1.0 時点では未対応のため、バージョン 2.1.0 では手動で ZIP ファイルを読み込んでください。
 
 公開 GitHub リポジトリの追加または更新を操作すると、初回は Chrome の権限確認ダイアログで https://api.github.com/* と https://raw.githubusercontent.com/* へのアクセス許可を求めます。通信先と方式は次のとおりです。
 
@@ -110,19 +116,48 @@ TypeSafe および OpenAI における受信データの保存期間やデータ
 | https://api.github.com/repos/<owner>/<repo>/contents/... | HTTPS GET、credentials: "omit"（Cookie や認証ヘッダーは送信しない。Accept: application/vnd.github+json ヘッダーを送り、取得元の直下（ルートまたは指定サブディレクトリ）を確認するときに前回取得時の ETag があれば If-None-Match ヘッダーも送る） | ディレクトリ構成やファイルの更新有無を確認する |
 | https://raw.githubusercontent.com/... | HTTPS GET、credentials: "omit"（Cookie や認証ヘッダーは送信しない） | stamp-set.json と新規・変更された画像ファイルだけを取得する |
 
-ことぺたは x.com の入力中の本文、返信先の本文、API キー、その他の利用者データを GitHub（api.github.com および raw.githubusercontent.com）へ送信しません。
+ことぺたは x.com の入力中の本文、返信先の本文、API キー、その他の利用者データを api.github.com と raw.githubusercontent.com へ送信しません。
 
-自動更新の実行タイミング、異常時の動作、手動 ZIP との併用は次のとおりです。
+### 非公開 GitHub リポジトリからの自動更新
+
+バージョン 2.2.0 以降で非公開 GitHub リポジトリを追加する手順と権限確認の流れは次のとおりです。
+
+1. 設定画面（options.html）の「画像セット」欄にある入力欄「GitHub リポジトリから自動更新」にリポジトリ（owner/repo、またはリポジトリや画像セットのフォルダの URL。スラッシュを含むブランチ名はスラッシュを %2F に URL エンコードして指定）を入力して「GitHub から追加」を押します。初回は Chrome の権限確認ダイアログで https://api.github.com/* と https://raw.githubusercontent.com/* への通信許可を求めます。
+2. 公開リポジトリとして見つからないと、画面に「公開リポジトリとして見つかりませんでした。非公開リポジトリなら「非公開リポジトリとして追加」を押してください。この Chrome の GitHub のログイン状態で読み込みます。」と表示され、「非公開リポジトリとして追加」ボタンが出ます。
+3. 「非公開リポジトリとして追加」を押すと、Chrome の権限確認ダイアログに「「ことぺた」が追加の許可をリクエストしています。」「次の権限へのアクセス要求:」「github.com 上にある自分のデータの読み取りと変更」と表示されます。利用者が許可すると取得が始まり、許可しなければ github.com へ通信しません。
+
+リポジトリが見つからないか、ログイン中の GitHub アカウントに読む権限が無いときは「リポジトリ、ブランチ、フォルダ、または stamp-set.json が見つからないか、この Chrome でログイン中の GitHub アカウントに読む権限がありません。」と表示します。
+
+設定画面（options.html）の「画像セット」欄ではこの権限の範囲を「非公開リポジトリは、この Chrome で GitHub にログインしていれば追加できます。公開リポジトリとして見つからなかったときに出る「非公開リポジトリとして追加」を押すと、Chrome が github.com への通信許可も求めます。この許可はログイン中の GitHub アカウントが読めるすべてのリポジトリに及びますが、ことぺたが読むのは指定したリポジトリの stamp-set.json と画像だけです。」と案内しています。
+
+非公開 GitHub リポジトリの取得（browser-session）における通信先と方式は次のとおりです。
+
+| 通信先 | 通信方式とヘッダー | 用途 |
+|---|---|---|
+| https://github.com/<owner>/<repo>/raw/<ブランチ名、または指定が無いときは HEAD>/<パス> | バックグラウンド処理（Service Worker）からの HTTPS GET、credentials: "include"（Chrome が github.com のログイン Cookie を自動で付ける。ことぺたは cookies 権限を持たず、Cookie の値を読まず保存もしない。トークンも使わず保存しない）。前回の確認で受け取った ETag があれば If-None-Match ヘッダーを送り、変わっていないファイルは受け取らない。送信ヘッダーは Sec-Fetch-Site: none、Sec-Fetch-Mode: cors、Sec-Fetch-Dest: empty で Origin ヘッダーは付かない | 非公開リポジトリの stamp-set.json と画像を取得する。GitHub はこの要求を raw.githubusercontent.com の token 付き URL（要求ごとに token が変わる）へ転送し、ことぺたは転送先が raw.githubusercontent.com の応答（stamp-set.json と画像）だけを使う。転送先が raw.githubusercontent.com でない応答（GitHub のログイン画面など）は使わない |
+| https://github.com/login | バックグラウンド処理（Service Worker）からの HTTPS GET（転送は追わず、応答の本文は読まない）。github.com が「見つからない（404）」と返したときだけ 1 回送る | Chrome が GitHub にログイン中かを見分ける。ログアウト中なら一覧に「この Chrome で GitHub にログインしていないため取得できません。github.com にログインしてから、もう一度追加するか「今すぐ更新」を押してください。」と表示する |
+
+非公開リポジトリの取得における通信の条件は次のとおりです。
+
+- api.github.com は Cookie を受け付けないため、非公開リポジトリの取得（browser-session）には使いません。
+- x.com の入力中の本文、返信先の本文、API キー、その他の利用者データは github.com と raw.githubusercontent.com へ送信しません。
+- 要求の URL に含まれるのは、利用者が指定したリポジトリの所有者名、リポジトリ名、ブランチ名（指定が無いときは HEAD と、GitHub が返したコミットの SHA）、フォルダ名、stamp-set.json と画像のファイル名だけです。
+
+### 更新確認のタイミングと異常時の動作
+
+自動更新の実行タイミング、通信量、異常時の動作、手動 ZIP との併用は次のとおりです。
 
 | 項目 | 内容 |
 |---|---|
 | 定期タイマー | 使わない（alarms 権限なし） |
-| 手動での更新確認 | 設定画面（options.html）で「GitHub から追加」または「今すぐ更新」を押したときに確認する |
+| 手動での更新確認 | 設定画面（options.html）で「GitHub から追加」、「非公開リポジトリとして追加」、または「今すぐ更新」を押したときに確認する |
 | 自動での更新確認（設定画面） | 設定画面（options.html）を開いた（読み込んだ）ときに、前回の確認から 60 分以上経過しており、かつ再開予定時刻（retryAfter）を過ぎている場合だけバックグラウンドで差分を確認する。開いたままの設定画面（options.html）のタブへ別タブから戻るだけでは確認しない |
 | 自動での更新確認（x.com） | 本文利用に同意済みの x.com でスタンプ一覧を読み込むとき（ページ表示時、タブに戻ったとき、スタンプを選択したとき）に、前回の確認から 60 分以上経過しており、かつ再開予定時刻（retryAfter）を過ぎている場合だけバックグラウンドで差分を確認する |
-| レート制限時の動作 | GitHub API の利用制限（レート制限）に達して再開予定時刻（retryAfter）が記録されている間は、再開予定時刻（retryAfter）を過ぎるまで自動での更新確認だけでなく設定画面（options.html）の「今すぐ更新」を押しても GitHub へ通信しない |
-| 異常時の動作 | 通信エラー、レート制限、404、通信許可の取り消し、形式不正が起きても、Chrome 内に保存済みの正常なスタンプ画像は削除しない |
+| 非公開リポジトリの確認時の通信量 | バージョン 2.2.0 の非公開リポジトリでブランチを指定していない画像セットは、リポジトリに新しいコミットが無ければ stamp-set.json の要求 1 回で確認を終える。新しいコミットがあったときと、ブランチを指定した画像セットは、画像 1 枚ごとに If-None-Match ヘッダー付きの要求を送り（同時に 6 件まで）、変わった画像だけを受け取る |
+| 利用制限時の動作 | GitHub の利用制限（公開リポジトリでの GitHub API のレート制限、または非公開リポジトリでの HTTP 429）に達して再開予定時刻（retryAfter）が記録されている間は、再開予定時刻（retryAfter）を過ぎるまで自動での更新確認だけでなく設定画面（options.html）の「今すぐ更新」を押しても GitHub へ通信しない |
+| 異常時の動作 | 通信エラー、利用制限、見つからない（404）、ログアウト中、通信許可の取り消し、形式不正が起きても、Chrome 内に保存済みの正常なスタンプ画像は削除しない |
 | 手動 ZIP から自動更新への切り替え | 手動 ZIP で登録済みの id と同じ id の公開 GitHub リポジトリを追加すると、有効状態と追加日時を引き継いで自動更新に切り替わる |
+| 公開リポジトリから非公開リポジトリへの切り替え | バージョン 2.2.0 では公開リポジトリとして登録した画像セットを同じリポジトリで「非公開リポジトリとして追加」すると、削除せずに有効状態と追加日時を引き継いで非公開リポジトリからの取得に切り替わる |
 | 自動更新から手動 ZIP への切り替え | 自動更新中の画像セットと同じ id の手動 ZIP を読み込むと、自動更新を解除して手動 ZIP に切り替わり、取得元情報（source）は null になる |
 | 別リポジトリとの id 重複 | 別の公開 GitHub リポジトリで既に登録済みの id と同じ id を持つ異なる公開 GitHub リポジトリは、上書きを防ぐため追加できない |
 
@@ -151,13 +186,17 @@ X における添付画像の保存期間やデータ利用の詳細は X の規
 
 「既定に戻す」を押してから「保存」を押した場合も、両方の API キーが空になり外部 API へ送信しなくなります。キーワード照合は拡張機能内だけで動作します。
 
-### 公開 GitHub リポジトリへの通信を止める
+### GitHub リポジトリへの通信を止める
 
-設定画面で公開 GitHub リポジトリから登録した画像セットを削除するか、同じ id の手動 ZIP を読み込んで自動更新を解除してください。Chrome の拡張機能設定で api.github.com と raw.githubusercontent.com への通信許可を取り消した場合も、Chrome 内に保存済みの正常なスタンプ画像は削除されません。
+公開 GitHub リポジトリへの通信を止める場合は、設定画面で登録した画像セットを削除するか、同じ id の手動 ZIP を読み込んで自動更新を解除してください。Chrome の拡張機能設定で api.github.com と raw.githubusercontent.com への通信許可を取り消した場合も通信は止まります。
+
+バージョン 2.2.0 以降の非公開 GitHub リポジトリへの通信（github.com への通信）を止める場合は、設定画面の一覧から非公開リポジトリの画像セットを削除するか、同じ id の手動 ZIP を読み込んで自動更新を解除するか、Chrome の拡張機能設定で github.com へのアクセス許可を取り消してください。Chrome で GitHub からログアウトしている間も取得はできません。
+
+どの場合も Chrome 内に保存済みの正常なスタンプ画像は残ります（削除した画像セットを除きます）。
 
 ### 保存した画像セットを削除する
 
-設定画面で削除したい画像セットの「削除」を押し、続けて「本当に削除する」を押します。公開 GitHub リポジトリから登録した画像セットを削除すると、取得元情報（source）も削除されます。
+設定画面で削除したい画像セットの「削除」を押し、続けて「本当に削除する」を押します。GitHub リポジトリから登録した画像セットを削除すると、取得元情報（source）も削除されます。
 
 ### すべての保存データを削除する
 
