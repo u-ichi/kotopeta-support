@@ -128,6 +128,76 @@ GitHub の利用制限（公開リポジトリでは GitHub API のレート制�
 
 ## 画像セットの作成と配布
 
+### AI で画像セットを作る（make_stamp_set.py）
+
+[tools/make_stamp_set.py](tools/make_stamp_set.py) は、キャラクターの説明から「おはよう」「ありがとう」など 20 枚のスタンプ画像を Codex CLI で作成し、<名前>.zip と <名前> フォルダ（stamp-set.json と images フォルダ）を作るスクリプトです。画像は PNG（images/<id>.png）になります。
+
+必要な環境は Python 3.9 以上と、ChatGPT のアカウントでログインした Codex CLI（https://github.com/openai/codex ）です。ほかの Python パッケージをインストールする必要はありません。OpenAI の API キーは要りません。画像は ChatGPT のプランの範囲で作ります。
+
+1. GitHub の tools/make_stamp_set.py の画面で「Download raw file」を押して保存します。
+2. Mac はターミナル、Windows は PowerShell を開き、次の 2 行を実行します（Windows では python3 の代わりに py を使います）。
+
+   ```sh
+   cd ~/Downloads
+   python3 make_stamp_set.py
+   ```
+
+3. 「キャラクターの説明」にたとえば「白と茶色のぶち猫」と入力し、「画像セットの名前」にたとえば「うちの猫」と入力します。名前を空欄にすると「マイスタンプ」になります。「20 枚を Codex で作ります。作り始めますか？ [y/N]」に y を入力して Enter を押すと、Codex が同時に 3 枚まで画像を作り、[1/20] のように進みます。同時実行数は --jobs で変えられます。
+4. 「うちの猫.zip を作りました」と表示されたら完了です。ことぺたの設定画面の「画像セット（.zip）を選ぶ」で うちの猫.zip を読み込むか、うちの猫 フォルダの中身（stamp-set.json と images フォルダ）を GitHub リポジトリに置いて登録します。GitHub からの登録手順はこの README の「GitHub リポジトリからの登録と自動更新」を確認してください。
+
+#### スタンプを足す
+
+作った後に枚数を増やすときや、候補に出したい言葉（keywords）や使う場面（use）を決めて足すときは、足したいスタンプを文で書いて add を実行します。
+
+```sh
+python3 make_stamp_set.py add うちの猫.json "会議や仕事の連絡で使うスタンプ" --count 10
+python3 make_stamp_set.py add うちの猫.json "「締め切り」「残業」と書いたときに出るスタンプ" --count 2
+```
+
+Codex がスタンプごとに id、セリフ（label）、ポーズ（pose）、使う場面（use）、候補に出す言葉（keywords）、分類（group）を考え、端末にセリフの一覧を表示します。id とセリフ（label）は既にあるスタンプや同時に足すスタンプと重なりません。
+
+一覧を確認して y を入力すると、うちの猫.json の stamps の末尾に足して保存し、足した分の画像だけを作り、うちの猫.zip と うちの猫 フォルダを作り直します。y 以外を入力すると、うちの猫.json を変えずに中止します。
+
+--yes を付けると確認を省けます。--count の既定は 10 です。合計が 200 枚を超えるときは止まります。
+
+画像を作れなかったときは、add を繰り返さず `python3 make_stamp_set.py generate うちの猫.json` で続きから作ります。add を繰り返すと新しいスタンプをまた足してしまいます。
+
+2 つ目の例を実物の Codex で実行したときは、「締め切り待って〜！」と「ただいま残業中…」が足され、keywords には「締め切り」「〆切」「納期」「残業」「定時を過ぎた」などが入りました。
+
+できた うちの猫.zip をことぺたの設定画面の「画像セット（.zip）を選ぶ」で読み込み直すか、うちの猫 フォルダの中身を GitHub に置き直すと反映されます。GitHub から追加した画像セットは自動で取り込まれます。
+
+手でスタンプを足すときや内容を直すときは、うちの猫.json の stamps を直してから `python3 make_stamp_set.py generate うちの猫.json` を実行します。stamps の項目は次のとおりです。
+
+| 項目 | 内容 |
+|---|---|
+| id | 半角の英小文字か数字で始まり、半角の英小文字・数字・ハイフン・アンダースコアで 40 文字まで。既にあるスタンプや同時に足すスタンプと重複させない |
+| label | セリフ。40 文字まで。draw_label が true（既定）のとき画像の下に描かれる。既にあるスタンプや同時に足すスタンプと重複させない |
+| pose | 描くポーズと表情 |
+| use | どんな本文に合うかの説明。200 文字まで |
+| keywords | 本文に入っていたら候補にする言葉。30 個まで、各 40 文字まで |
+| group | 分類（スタンプ一覧の見出し）。40 文字まで |
+
+generate はまだ画像がないスタンプだけを作るため、足した分の画像だけを作成します。keywords や use、group だけを直したときも generate を実行すると、うちの猫.zip と うちの猫 フォルダが作り直されます。すでにある画像を描き直すときは、`python3 make_stamp_set.py generate うちの猫.json --redo ohayo` のように --redo に id を指定してください。
+
+補足は次のとおりです。
+
+- 1 行で実行するときは `python3 make_stamp_set.py make "白と茶色のぶち猫" --name うちの猫` を実行します。最初に 1 枚だけ試すときは `python3 make_stamp_set.py make "白と茶色のぶち猫" --name うちの猫 --limit 1` のように --limit 1 を付けます。残りを作るときは --limit 1 を外して同じコマンドを実行します。
+- 1 枚ずつ作るときは --jobs 1 を付けます。Codex を起動せずに指示文だけを表示するときは --dry-run を付けます。
+- 途中で止まったときは、同じコマンドをもう一度実行します。できている画像は作り直さず、続きから作成します。Codex がエラーで終了したスタンプや PNG が見つからなかったスタンプは飛ばして次の画像を作り、最後に作れなかったスタンプの id を表示します。続きから作るときは --limit と --redo を付けずに実行してください。
+- 気に入らない画像があるときは、`python3 make_stamp_set.py generate うちの猫.json --redo ohayo` のように --redo に stamps の id を指定して作り直します。前の画像は <名前>.old フォルダ（たとえば うちの猫.old）に残ります。
+- 絵柄（style）を変えるときは、うちの猫.json の style を書き換えてから `python3 make_stamp_set.py generate うちの猫.json` を実行します。同じキャラクターにそろえたいときは、make では --reference に参照画像のパスを指定します。generate を使うときは うちの猫.json の reference に参照画像のパスを書いてください。すでにある画像に新しい絵柄や参照画像を反映するときは --redo に id を指定してください。
+- 別の画像セットを作るときは別の名前を入力します。同じ名前のまま別のキャラクターの説明を入れると、うちの猫.json の character と食い違うためスクリプトは止まります。
+- 同じ名前で作り直した ZIP ファイルを読み込むと、ことぺたの画像セットが置き換わります（画像セットの id は名前から決まります）。
+- 手持ちの PNG または WebP 画像で作るときは、`python3 make_stamp_set.py pack 画像のフォルダ --name うちの猫` を実行します。pack は Python だけで動きます。画像のファイル名がセリフになり、先頭の「01_」のような番号は取り除きます。
+
+### 見本の画像セット（sample フォルダ）
+
+sample フォルダには make_stamp_set.py と同じ指示文で Codex（GPT Image）が作成した猫のスタンプ画像 6 枚（おはよう、ありがとう、いいね！、おやすみ、りょうかい、おつかれさま）と stamp-set.json があります。
+
+バージョン 2.1.0 以降のことぺたでは、設定画面の「GitHub リポジトリから自動更新」に https://github.com/u-ichi/kotopeta-support/tree/main/sample を入力して「GitHub から追加」を押すと、見本の画像セット「見本の猫」で登録の流れを試せます。
+
+自分の GitHub リポジトリに画像セットを置くときは、sample フォルダまたは make_stamp_set.py が作成した <名前> フォルダと同じ並びにしてください。
+
 手動 ZIP と GitHub リポジトリ（公開・非公開）のどちらでも、設定ファイル stamp-set.json と、そこから相対パスで指定した PNG または WebP 画像を同じ構成で用意します。
 
 ```text
@@ -169,6 +239,8 @@ stamp-set.json（UTF-8）の最小構成例は次のとおりです。
 公開 GitHub リポジトリ（バージョン 2.1.0 以降）や非公開 GitHub リポジトリ（バージョン 2.2.0 以降）に stamp-set.json と画像ファイルを置くだけで配布と自動更新ができます。任意のブランチやサブディレクトリに置く場合も、tree または blob を含む URL を設定画面（options.html）に入力すれば登録できます。スラッシュを含むブランチ名はスラッシュを %2F に URL エンコードして指定してください。
 
 ### 手動での ZIP ファイル作成と読み込み
+
+tools/make_stamp_set.py の make と pack は、下の条件に合う ZIP ファイルを作成します（pack は画像 1 枚あたり 5 MB の上限を確認しません）。
 
 画像ファイルだけを圧縮した ZIP ファイルは読み込めません。stamp-set.json と画像ファイルを 1 つの ZIP ファイルにまとめてください。
 
