@@ -32,7 +32,6 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
 IMAGE_TYPES = {".png", ".webp"}
 SYSTEM_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
-MAX_STAMPS = 200
 MAX_ZIP = 50 * 1024 * 1024
 DEFAULT_NAME = "マイスタンプ"
 STAMP_PROPERTIES = {
@@ -132,8 +131,6 @@ def load(path):
     except json.JSONDecodeError as error:
         fail(f"{path} の {error.lineno} 行目を JSON として読めません。")
     stamps = config.get("stamps") or fail("stamps にスタンプを書いてください。")
-    if len(stamps) > MAX_STAMPS:
-        fail(f"スタンプは 1 セット {MAX_STAMPS} 枚までです。")
     ids = [stamp.get("id", "") for stamp in stamps]
     for value in [config.get("id", ""), *ids]:
         check_id(value)
@@ -277,10 +274,17 @@ def write_set(config, stamps, images, folder):
             archive.write(folder / name, name, ZIP_DEFLATED if name == "stamp-set.json" else ZIP_STORED)
     if output.stat().st_size > MAX_ZIP:
         output.unlink()
-        fail(f"{output} が 50 MB を超えたため削除しました。{folder} フォルダの中身を GitHub リポジトリに置いて"
-             "「GitHub から追加」を使ってください。ZIP で読み込むときはセットを分けてください。")
+        if len(stamps) > 1000:
+            github = ("公開 GitHub リポジトリから取得できるのは 1 フォルダあたり 1,000 ファイルまでです。"
+                      "「GitHub から追加」を使うときはフォルダかセットを分けてください。")
+        else:
+            github = f"{folder} フォルダの中身を GitHub リポジトリに置いて「GitHub から追加」を使ってください。"
+        fail(f"{output} が 50 MB を超えたため削除しました。{github}ZIP で読み込むときはセットを分けてください。")
     print(f"{output} を作りました（{len(stamps)} 枚、{output.stat().st_size / 1048576:.1f} MB）。")
-    print(f"ことぺたの設定画面で {output} を読み込むか、{folder} フォルダの中身を GitHub リポジトリに置いてください。")
+    if len(stamps) > 1000:
+        print(f"ことぺたの設定画面で {output} を読み込んでください。公開 GitHub リポジトリで「GitHub から追加」を使う場合は 1 フォルダあたり 1,000 ファイルまでのため、フォルダかセットを分けてください。")
+    else:
+        print(f"ことぺたの設定画面で {output} を読み込むか、{folder} フォルダの中身を GitHub リポジトリに置いてください。")
 
 
 def init(args):
@@ -326,11 +330,6 @@ def generation_config(args):
     return path, config
 
 
-def check_capacity(existing, count):
-    if len(existing) + count > MAX_STAMPS:
-        fail(f"スタンプは 1 セット {MAX_STAMPS} 枚までです。現在 {len(existing)} 枚あります。")
-
-
 def check_conflicts(existing, stamps):
     ids = {stamp["id"] for stamp in existing}
     labels = {stamp["label"].strip() for stamp in existing}
@@ -372,7 +371,6 @@ def propose_stamps(config, description, count):
     existing = config["stamps"]
     if count < 1:
         fail("--count には 1 以上の整数を指定してください。")
-    check_capacity(existing, count)
     if not description.strip():
         fail("足したいスタンプの説明を入力してください。")
     require_codex()
@@ -491,7 +489,6 @@ def generate_set(args, additions=None):
     reference, images = generation_paths(config_path, config)
     stamps = config["stamps"]
     if additions:
-        check_capacity(stamps, len(additions))
         check_conflicts(stamps, additions)
         stamps.extend(additions)
         save_config(config_path, config)
@@ -553,8 +550,6 @@ def pack(args):
     files = sorted(path for path in args.folder.iterdir() if path.suffix.lower() in IMAGE_TYPES and not path.stem.endswith(".old"))
     if not files:
         fail(f"{args.folder} に PNG か WebP の画像がありません。")
-    if len(files) > MAX_STAMPS:
-        fail(f"スタンプは 1 セット {MAX_STAMPS} 枚までです。")
     stamps, images = [], {}
     for number, path in enumerate(files, 1):
         label = re.sub(r"^\d+[_ -]+", "", unicodedata.normalize("NFC", path.stem)) or path.stem
