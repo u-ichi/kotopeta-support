@@ -4,7 +4,7 @@
 
 「ことぺた」は X Corp. が提供・承認・後援するものではありません。
 
-- 提供者: u-ichi
+- 提供者: u1
 - プライバシーポリシー: [PRIVACY.md](PRIVACY.md)
 - お問い合わせ先: developer@u-kt.com
 
@@ -12,9 +12,10 @@
 
 | バージョン | 公開状況 | 対応する画像セットの登録方式 |
 |---|---|---|
-| バージョン 2.0.4 | Chrome ウェブストアで審査中 | 手動 ZIP のみ |
+| バージョン 2.0.4 | Chrome ウェブストアで公開中 | 手動 ZIP のみ |
 | バージョン 2.1.0 | Chrome ウェブストア未公開（配布 ZIP を手動インストール） | 手動 ZIP、公開 GitHub リポジトリからの自動更新（取得経路 public-api） |
-| バージョン 2.2.0 | Chrome ウェブストア未公開（配布 ZIP を手動インストール。2.0.4 の審査結果が出た後にストアへ出す予定で、時期は未定） | 手動 ZIP、公開 GitHub リポジトリからの自動更新（public-api）、非公開 GitHub リポジトリからの自動更新（取得経路 browser-session） |
+| バージョン 2.2.0 | Chrome ウェブストア未公開（審査中に取り下げ、内容をバージョン 2.3.0 に含めた） | 手動 ZIP、公開 GitHub リポジトリからの自動更新（public-api）、非公開 GitHub リポジトリからの自動更新（取得経路 browser-session） |
+| バージョン 2.3.0 | Chrome ウェブストアで審査中 | バージョン 2.2.0 と同じ（手動 ZIP、公開 GitHub リポジトリからの自動更新、非公開 GitHub リポジトリからの自動更新。設定画面の「画像セット」欄の案内、追加後の結果の文、アイコンを更新） |
 
 ## 使い始めの手順
 
@@ -22,18 +23,24 @@
 
 1. ことぺたの設定画面（options.html）を開きます。
 2. 冒頭の「スタンプ候補のための本文の利用」で用途と送信先を確認し、「上記の本文の利用と送信に同意する」にチェックを入れて「同意を保存」を押します。
-3. 「画像セット」欄で画像セットを追加します。バージョン 2.0.4 では自分の画像セットの ZIP ファイルを手動で読み込む方式（手動 ZIP）を使います。バージョン 2.1.0 では手動 ZIP と公開 GitHub リポジトリの登録を使えます。バージョン 2.2.0 ではそれらに加えて非公開 GitHub リポジトリの登録を使えます。ZIP ファイルはドラッグ＆ドロップでも追加できます。一覧に追加されたことを確認します。
+3. 「画像セット」欄で画像セットを追加します。バージョン 2.0.4 では自分の画像セットの ZIP ファイルを手動で読み込む方式（手動 ZIP）を使います。バージョン 2.1.0 では手動 ZIP と公開 GitHub リポジトリの登録を使えます。バージョン 2.2.0 以降ではそれらに加えて非公開 GitHub リポジトリの登録を使えます。バージョン 2.3.0 では「画像セット」欄の「AI で画像セットを作る」の手順を使って画像セットを用意でき、「ZIP で追加」または「GitHub から追加」の欄から追加します。ZIP ファイルはドラッグ＆ドロップでも追加できます。一覧に追加されたことを確認します。
 4. x.com を開くか再読み込みし、投稿・返信・引用の入力欄に本文を入力すると候補が最大 5 枚並びます。
 
 API キーを設定しなくても、Chrome 内だけで動く「キーワード照合」で候補表示と添付を利用できます。
 
 ## GitHub リポジトリからの登録と自動更新
 
-バージョン 2.0.4 までは手動 ZIP だけに対応していました。バージョン 2.1.0 では手動 ZIP を残したまま、公開 GitHub リポジトリからの自動更新をトークン登録と GitHub ログインなしで利用できるようにしました。バージョン 2.2.0 ではさらに、非公開 GitHub リポジトリもトークン登録なしで、その Chrome の GitHub のログイン状態を使って自動更新できるようにします。
+バージョン 2.0.4 までは手動 ZIP だけに対応していました。バージョン 2.1.0 では手動 ZIP を残したまま、公開 GitHub リポジトリからの自動更新をトークン登録と GitHub ログインなしで利用できるようにしました。バージョン 2.2.0 ではさらに、非公開 GitHub リポジトリもトークン登録なしで、その Chrome の GitHub のログイン状態を使って自動更新できるようにしました。バージョン 2.3.0 の機能、権限、送るデータ、保存するデータはバージョン 2.2.0 と同じです。
 
-公開リポジトリは今までどおり public-api で取得します。公開リポジトリとして見つからなかったリポジトリだけを、利用者が「非公開リポジトリとして追加」を押したときに browser-session で取得します。Chrome ウェブストアに出しているのは審査中のバージョン 2.0.4 だけです。バージョン 2.1.0 とバージョン 2.2.0 はストアに出しておらず、配布 ZIP を手動でインストールして使います。バージョン 2.2.0 はバージョン 2.0.4 の審査結果が出た後にストアへ出す予定で、時期は決まっていません。バージョン 2.1.0 を利用中に非公開リポジトリのスタンプを使いたい場合は手動 ZIP を読み込んでください。
+公開リポジトリは今までどおり public-api で取得します。公開リポジトリとして見つからなかったリポジトリだけを、利用者が「非公開リポジトリとして追加」を押したときに browser-session で取得します。Chrome ウェブストアではバージョン 2.0.4 を公開中で、バージョン 2.3.0 は審査中です。バージョン 2.1.0 はストアに出しておらず、配布 ZIP を手動でインストールして使います。バージョン 2.2.0 は審査中に取り下げてストアでは公開せず、その内容をバージョン 2.3.0 に含めました。バージョン 2.1.0 を利用中に非公開リポジトリのスタンプを使いたい場合は手動 ZIP を読み込んでください。
 
-設定画面（options.html）の「画像セット」欄には次の案内を表示しています。
+バージョン 2.3.0 の設定画面（options.html）の「画像セット」欄には次の案内を表示しています。
+
+- 「画像セット」欄の冒頭には「Codex で作った画像や手持ちの画像をスタンプにできます。追加した画像はこの Chrome の中に保存します。」と表示しています。
+- 「GitHub から追加」の入力欄「リポジトリ」の下には「見本: https://github.com/u-ichi/kotopeta-support/tree/main/sample を入れると、見本の画像セットで試せます。」と表示しています。
+- 「GitHub から追加」の手順 3 には「初めて追加するときは、公開リポジトリでも Chrome の確認画面が出ます。非公開リポジトリは、この Chrome で GitHub にログインしていれば追加できます。そのときの github.com への許可は、ログイン中の GitHub アカウントが読めるすべてのリポジトリに及びますが、ことぺたが読むのは指定したリポジトリの stamp-set.json と画像だけです。」と表示しています。
+
+バージョン 2.1.0 とバージョン 2.2.0 の設定画面（options.html）の「画像セット」欄には次の案内を表示しています。
 
 - 「GitHub リポジトリまたは zip から画像セットを追加できます。画像はこの Chrome の中だけに保存し、判定のときも外へ送りません。」
 - 「GitHub から追加するときは初回のみ Chrome が api.github.com と raw.githubusercontent.com への通信許可を求めます（画像セットの取得にのみ使用します）。」
@@ -41,7 +48,7 @@ API キーを設定しなくても、Chrome 内だけで動く「キーワード
 
 ### 指定できるリポジトリの形式
 
-入力欄「GitHub リポジトリから自動更新」に指定できる形式は公開リポジトリと非公開リポジトリで共通です。
+入力欄「リポジトリ」（バージョン 2.1.0 とバージョン 2.2.0 では「GitHub リポジトリから自動更新」）に指定できる形式は公開リポジトリと非公開リポジトリで共通です。
 
 - owner/repo
 - https://github.com/owner/repo
@@ -60,7 +67,7 @@ tree または blob を含む URL では、tree や blob の直後の 1 区切�
 公開 GitHub リポジトリの登録と自動更新では、トークン登録、GitHub ログイン、外部中継サーバーを使いません。
 
 1. ことぺたの設定画面（options.html）を開き、「画像セット」欄を表示します。
-2. 入力欄「GitHub リポジトリから自動更新」に公開 GitHub リポジトリを入力します。
+2. 入力欄「リポジトリ」（バージョン 2.1.0 とバージョン 2.2.0 では「GitHub リポジトリから自動更新」）に公開 GitHub リポジトリを入力します。
 3. 「GitHub から追加」を押します。
 4. 初回の追加または更新時のみ Chrome の権限確認ダイアログが開きます。https://api.github.com/* と https://raw.githubusercontent.com/* へのアクセスを許可してください。
 
@@ -72,7 +79,7 @@ tree または blob を含む URL では、tree や blob の直後の 1 区切�
 
 追加する Chrome で GitHub にログインした状態で、次の手順で追加してください。
 
-1. 設定画面（options.html）の「GitHub リポジトリから自動更新」にリポジトリを入力し、「GitHub から追加」を押します。初回のみ Chrome が api.github.com と raw.githubusercontent.com への通信許可を求めます。
+1. 設定画面（options.html）の入力欄「リポジトリ」（バージョン 2.2.0 では「GitHub リポジトリから自動更新」）にリポジトリを入力し、「GitHub から追加」を押します。初回のみ Chrome が api.github.com と raw.githubusercontent.com への通信許可を求めます。
 2. 公開リポジトリとして見つからないと、状態の文が「公開リポジトリとして見つかりませんでした。非公開リポジトリなら「非公開リポジトリとして追加」を押してください。この Chrome の GitHub のログイン状態で読み込みます。」になり、「非公開リポジトリとして追加」が出ます。
 3. 「非公開リポジトリとして追加」を押すと、Chrome の確認画面に「「ことぺた」が追加の許可をリクエストしています。」「次の権限へのアクセス要求:」「github.com 上にある自分のデータの読み取りと変更」と表示されます。許可すると取得が始まります。許可しなければ github.com へ通信しません。
 4. 取得できると一覧に画像セットが追加され、行に「GitHub（非公開）: <owner>/<repo> ・ ブランチ: … ・ フォルダ: … ・ 自動更新中（確認日時: …）」が表示されます。
@@ -194,7 +201,7 @@ generate はまだ画像がないスタンプだけを作るため、足した�
 
 sample フォルダには make_stamp_set.py と同じ指示文で Codex（GPT Image）が作成した猫のスタンプ画像 6 枚（おはよう、ありがとう、いいね！、おやすみ、りょうかい、おつかれさま）と stamp-set.json があります。
 
-バージョン 2.1.0 以降のことぺたでは、設定画面の「GitHub リポジトリから自動更新」に https://github.com/u-ichi/kotopeta-support/tree/main/sample を入力して「GitHub から追加」を押すと、見本の画像セット「見本の猫」で登録の流れを試せます。
+バージョン 2.1.0 以降のことぺたでは、設定画面の入力欄「リポジトリ」（バージョン 2.1.0 とバージョン 2.2.0 では「GitHub リポジトリから自動更新」）に https://github.com/u-ichi/kotopeta-support/tree/main/sample を入力して「GitHub から追加」を押すと、見本の画像セット「見本の猫」で登録の流れを試せます。
 
 自分の GitHub リポジトリに画像セットを置くときは、sample フォルダまたは make_stamp_set.py が作成した <名前> フォルダと同じ並びにしてください。
 
@@ -255,14 +262,14 @@ tools/make_stamp_set.py の make と pack は、下の条件に合う ZIP ファ
 
 ### manifest.json の権限
 
-| 項目 | バージョン 2.0.4 | バージョン 2.1.0 | バージョン 2.2.0 |
-|---|---|---|---|
-| optional_host_permissions | なし | https://api.github.com/* と https://raw.githubusercontent.com/* の 2 件 | https://api.github.com/* と https://raw.githubusercontent.com/* および https://github.com/* の 3 件（https://github.com/* を追加） |
-| permissions | storage | storage | storage |
-| host_permissions | https://api.typesafe.ai/* と https://api.openai.com/* | 同じ | 同じ |
-| content_scripts | https://x.com/* | 同じ | 同じ |
-| web_accessible_resources | https://x.com/* | 同じ | 同じ |
-| cookies 権限・alarms 権限 | 使わない | 使わない | 使わない |
+| 項目 | バージョン 2.0.4 | バージョン 2.1.0 | バージョン 2.2.0 | バージョン 2.3.0 |
+|---|---|---|---|---|
+| optional_host_permissions | なし | https://api.github.com/* と https://raw.githubusercontent.com/* の 2 件 | https://api.github.com/* と https://raw.githubusercontent.com/* および https://github.com/* の 3 件（https://github.com/* を追加） | 同じ |
+| permissions | storage | storage | storage | storage |
+| host_permissions | https://api.typesafe.ai/* と https://api.openai.com/* | 同じ | 同じ | 同じ |
+| content_scripts | https://x.com/* | 同じ | 同じ | 同じ |
+| web_accessible_resources | https://x.com/* | 同じ | 同じ | 同じ |
+| cookies 権限・alarms 権限 | 使わない | 使わない | 使わない | 使わない |
 
 手動 ZIP のみを使う利用者には GitHub 向けの通信許可を求めません。設定画面（options.html）で GitHub リポジトリを追加または更新するときに Chrome の権限確認ダイアログで api.github.com と raw.githubusercontent.com への許可を求めます。公開 GitHub リポジトリだけを使う利用者には github.com への通信許可を求めません。
 
@@ -271,7 +278,7 @@ tools/make_stamp_set.py の make と pack は、下の条件に合う ZIP ファ
 バックグラウンド処理（src/background.js）は同じ拡張機能 ID からのメッセージを受け付けます。
 
 - https://x.com/ で始まるページから受け付けるメッセージ: 候補選定（judge）、画像取得（images）、スタンプ一覧取得（stamps）、設定画面を開く要求（options）、設定取得（settings）
-- 設定画面（options.html）から受け付けるメッセージ: バージョン 2.1.0 以降で addGithubSet、syncGithubSet、syncDueGithubSets（バージョン 2.2.0 の addGithubSet は取得経路 public-api または browser-session を指定可能）
+- 設定画面（options.html）から受け付けるメッセージ: バージョン 2.1.0 以降で addGithubSet、syncGithubSet、syncDueGithubSets（バージョン 2.2.0 以降の addGithubSet は取得経路 public-api または browser-session を指定可能）
 
 ### 公開 GitHub リポジトリとの通信（public-api）
 
@@ -296,7 +303,7 @@ x.com の入力中の本文、返信先の本文、API キー、その他の利�
 
 ### Chrome 内の保存データ
 
-GitHub リポジトリから登録した画像セットについてのみ、Chrome 内の IndexedDB（stampost の sets ストア）に取得元情報として source を保存します。source の項目名はバージョン 2.1.0 とバージョン 2.2.0 で同じで、kind、transport、owner、repo、branch、path、rootEtag、manifestRevision、dirRevisions、fileRevisions、syncState です。
+GitHub リポジトリから登録した画像セットについてのみ、Chrome 内の IndexedDB（stampost の sets ストア）に取得元情報として source を保存します。source の項目名はバージョン 2.1.0、2.2.0、2.3.0 で同じで、kind、transport、owner、repo、branch、path、rootEtag、manifestRevision、dirRevisions、fileRevisions、syncState です。
 
 - 公開リポジトリの画像セットでは transport が public-api になります。
 - 非公開リポジトリの画像セットでは transport が browser-session になります。rootEtag にはブランチの指定が無いときにだけ GitHub が転送先の URL に入れたコミットの SHA を保存します（ブランチを指定したときは null）。manifestRevision と fileRevisions には raw.githubusercontent.com の ETag を保存します。dirRevisions は空です。
